@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pro CV Builder — Python Open-Source Edition</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Lalezar&family=Montserrat:wght@400;600;700;800&family=Noto+Naskh+Arabic:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Rubik:wght@300;400;500;700&family=Vazirmatn:wght@200;300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/gh/rastikerdar/sahel-font@v3.4.0/dist/font-face.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/gh/rastikerdar/shabnam-font@v5.0.1/dist/font-face.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/gh/rastikerdar/samim-font@v4.0.5/dist/font-face.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/gh/aminabedi68/Estedad@v7.3/font-face.css" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v={{ app_version }}" />
+</head>
+<body>
+  <header class="top-bar no-print">
+    <div class="brand-group">
+      <div class="brand-logo">CV</div>
+      <div>
+        <div class="brand-title" id="ui-brand-title">رزومه‌ساز حرفه‌ای</div>
+        <div class="brand-sub" id="ui-brand-sub">Python Open-Source Edition • A4 & Letter</div>
+      </div>
+    </div>
+    <div class="toolbar-controls">
+      <div class="tb-group">
+        <button type="button" class="tb-btn" id="btn-lang-fa" onclick="setUiLang('fa')">فارسی</button>
+        <button type="button" class="tb-btn" id="btn-lang-en" onclick="setUiLang('en')">EN</button>
+      </div>
+      <div class="tb-group">
+        <button type="button" class="tb-btn" id="btn-size-a4" onclick="setPageSize('a4')">A4</button>
+        <button type="button" class="tb-btn" id="btn-size-letter" onclick="setPageSize('letter')">Letter</button>
+      </div>
+      <div class="tb-group" id="page-mode-wrap">
+        <button type="button" class="tb-btn" id="btn-mode-single" onclick="setTemplatePageMode('single')"></button>
+        <button type="button" class="tb-btn" id="btn-mode-multi" onclick="setTemplatePageMode('multi')"></button>
+      </div>
+      <button type="button" class="tb-btn outline" onclick="openTemplatesModal()" id="ui-btn-templates">قالب‌ها</button>
+      <select class="tb-select" id="global-font-select" onchange="setGlobalFont(this.value)"></select>
+      <button type="button" class="tb-btn outline" onclick="applyGlobalFontToAll()" id="ui-btn-apply-font">اعمال به همه</button>
+      <select class="tb-select" id="density-select" onchange="setDensity(this.value)"></select>
+      <label class="tb-color-wrap"><input type="color" class="tb-color-input" id="accent-color-input" onchange="setAccentColor(this.value)" /></label>
+      <label class="tb-check" id="fa-digits-wrap"><input type="checkbox" id="fa-digits-check" onchange="toggleFaDigits(this.checked)" /><span>۰-۹</span></label>
+      <div class="tb-group">
+        <button type="button" class="tb-btn" onclick="changeZoom(-0.1)">−</button>
+        <span id="zoom-label" style="font-size:11px;padding:0 5px;color:#e2e8f0;">85%</span>
+        <button type="button" class="tb-btn" onclick="changeZoom(0.1)">+</button>
+      </div>
+      <div class="dropdown-wrap">
+        <button type="button" class="tb-btn outline" onclick="toggleDataMenu(event)" id="ui-btn-data">نمونه / بکاپ ▾</button>
+        <div class="dropdown-menu" id="data-dropdown">
+          <button type="button" class="dropdown-item" onclick="saveToPythonServer()" id="ui-dd-cloud" style="color:#059669;font-weight:700;">ذخیره در سرور پایتون (دریافت لینک)</button>
+          <div class="dropdown-sep"></div>
+          <button type="button" class="dropdown-item" onclick="loadSample('fa')" id="ui-dd-fa">بارگذاری نمونه فارسی</button>
+          <button type="button" class="dropdown-item" onclick="loadSample('en')" id="ui-dd-en">Load English Sample</button>
+          <div class="dropdown-sep"></div>
+          <button type="button" class="dropdown-item" onclick="exportJsonBackup()" id="ui-dd-export">خروجی فایل بکاپ (JSON)</button>
+          <button type="button" class="dropdown-item" onclick="document.getElementById('json-import-input').click()" id="ui-dd-import">بازگردانی بکاپ (JSON)</button>
+          <div class="dropdown-sep"></div>
+          <button type="button" class="dropdown-item danger" onclick="openResetModal()" id="ui-dd-reset">بازنشانی به پیش‌فرض</button>
+        </div>
+      </div>
+      <button type="button" class="tb-btn outline" onclick="printCV()" id="ui-btn-print">چاپ</button>
+      <button type="button" class="tb-btn primary" onclick="downloadDirectPDF()" id="ui-btn-pdf">دانلود مستقیم PDF</button>
+    </div>
+  </header>
+
+  <input type="file" id="avatar-file-input" accept="image/*" style="display:none;" onchange="handlePhotoUpload(event)" />
+  <input type="file" id="json-import-input" accept=".json" style="display:none;" onchange="importJsonBackup(event)" />
+
+  <main class="app-layout">
+    <aside class="editor-panel no-print">
+      <div class="tabs-bar" id="tabs-bar"></div>
+      <div class="editor-body" id="editor-body"></div>
+      <div class="editor-footer" style="flex-direction:column;gap:4px;align-items:stretch;">
+        <div class="flex-between">
+          <span id="ui-autosave">ذخیره خودکار فعال است</span>
+          <span id="ui-page-dim">A4 (210×297mm)</span>
+        </div>
+        <div id="ui-creator-credit" style="font-size:10.5px;color:#64748b;text-align:center;border-top:1px dashed #e2e8f0;padding-top:4px;font-weight:600;">ساخته شده توسط مرتضی رئوف</div>
+      </div>
+    </aside>
+    <section class="preview-area">
+      <div class="overflow-banner no-print" id="overflow-banner">
+        <span id="overflow-msg"></span>
+        <div class="flex-row">
+          <button type="button" class="btn-sm blue" id="btn-autofit-toggle" onclick="toggleAutoFit()"></button>
+          <button type="button" class="btn-sm" id="btn-switch-multi" onclick="setTemplatePageMode('multi')"></button>
+        </div>
+      </div>
+      <div id="pages-wrapper"></div>
+    </section>
+  </main>
+
+  <div id="measure-sandbox"></div>
+  <div class="modal-backdrop no-print" id="reset-modal">
+    <div class="modal-card">
+      <h3 id="ui-reset-title" style="font-size:15px;font-weight:700;"></h3>
+      <p id="ui-reset-desc" style="font-size:12.5px;color:#475569;line-height:1.6;"></p>
+      <div class="flex-row" style="justify-content:flex-end;">
+        <button type="button" class="btn-sm" onclick="closeResetModal()" id="ui-reset-cancel"></button>
+        <button type="button" class="btn-sm danger" onclick="confirmReset()" id="ui-reset-confirm"></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="tpl-modal-backdrop no-print" id="templates-modal" onclick="handleTemplatesBackdropClick(event)">
+    <div class="tpl-modal-card" role="dialog" aria-modal="true">
+      <div class="tpl-modal-header">
+        <div class="tpl-modal-title" id="ui-tpl-modal-title">انتخاب قالب رزومه</div>
+        <button type="button" class="tpl-modal-close" onclick="closeTemplatesModal()">×</button>
+      </div>
+      <div class="tpl-modal-body" id="tpl-modal-body"></div>
+    </div>
+  </div>
+
+  <div class="toast-box no-print" id="toast-box"></div>
+  <script src="{{ url_for('static', filename='js/app.js') }}?v={{ app_version }}"></script>
+</body>
+</html>
